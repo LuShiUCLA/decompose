@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长岛学区决策助手</title>
+<meta name="claude:search" content="An interactive decision tool in Simplified Chinese for a family choosing a Long Island or Queens public school district while commuting to Manhattan. Visitors set commute limits and how much they care about commute, elementary test scores, Asian student share and pre-K access; a Monte Carlo SMAA model shows each district's probability of being the best fit. Includes a what-would-change-the-answer panel, a mind map of next questions, all district data and sources.">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111b2b;--mut:#4a5668;--band:#13315c;--panel:#eef3f9;--line:#d3dcea;--acc:#e4572e;--acct:#b93d18;--bar:#3a6db3;--bar3:#cfdcef}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1522;--ink:#e6edf6;--mut:#a9b5c6;--band:#0b1f3d;--panel:#15233a;--line:#2a3a55;--acct:#ff8f6b;--bar:#6f9de0;--bar3:#24395a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1522;--ink:#e6edf6;--mut:#a9b5c6;--band:#0b1f3d;--panel:#15233a;--line:#2a3a55;--acct:#ff8f6b;--bar:#6f9de0;--bar3:#24395a}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.w{max-width:980px;margin:0 auto}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 6px}
+p{margin:0 0 10px}a{color:var(--acct)}small,.mut{color:var(--mut)}
+.scroll{overflow-x:auto}html{scroll-padding-top:16px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--band);color:#fff}
+#top h1{font-size:clamp(25px,6.6vw,46px);line-height:1.08;font-weight:900;margin:0 0 10px}
+#top .lede{color:#d9e4f3;max-width:62ch;font-size:16px}
+#res{background:var(--bg);color:var(--ink);border-radius:16px;padding:16px clamp(14px,3vw,24px);margin-top:18px}
+#res h2{font-size:18px;margin:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:4px 0 10px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'n v' 'b b';gap:2px 10px;align-items:end;padding:5px 0}
+.r .n{grid-area:n}.r .v{grid-area:v}.r .b{grid-area:b}
+@media(min-width:620px){.r{grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.2em;grid-template-areas:'n b v';align-items:center}}
+.r .n{font-size:15px;line-height:1.25}
+.r .b{position:relative;height:16px;background:var(--panel);border-radius:4px;overflow:hidden}
+.r .b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.r .t3{background:var(--bar3)}.r .b1{background:var(--bar)}.r.lead .b1{background:var(--acc)}
+.r .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;line-height:1.15;white-space:nowrap}
+.r .v small{display:block;font-weight:400;font-size:13px}
+@media(max-width:619px){.r .v small{display:inline;margin-left:6px}}
+#sum{margin-top:12px;font-size:16px}#sum b{color:var(--acct)}
+.chip{display:inline-block;background:var(--panel);border-radius:999px;padding:2px 10px;font-size:14px;margin-top:4px}
+#none{color:var(--acct);font-weight:700;margin-top:6px}
+nav.scroll{display:flex;gap:6px;margin-top:16px}
+nav.scroll a{flex:none;color:#fff;text-decoration:none;border:1px solid #5d7fae;border-radius:999px;padding:10px 14px;font-size:14px;min-height:44px}
+nav.scroll a:focus-visible{outline:3px solid #fff}
+</style>
+<header id="top" class="band"><div class="w">
+  <h1>长岛学区，哪个最适合你？</h1>
+  <p class="lede">默认假设：在曼哈顿中城一带上班、孩子 3–4 岁、小学只考虑公立。调一调你的通勤底线和看重的东西，下面会算出 16 个学区（含 2 个皇后区学区）各有多大概率是“对你最好”的那个。这不是标准答案，是你自己调查的起点。</p>
+  <section id="res">
+    <h2>按你现在的设定，谁最可能是最佳</h2>
+    <div class="key"><span><i style="background:var(--acc)"></i>最佳的概率</span><span><i style="background:var(--bar3)"></i>进前三的概率</span><span id="nsim"></span></div>
+    <div id="bars"></div>
+    <p id="none" hidden></p>
+    <p id="sum" aria-live="polite"></p>
+    <p id="note" class="mut" hidden></p>
+  </section>
+  <nav class="scroll" aria-label="页面目录"><a href="#commute">通勤</a><a href="#prefs">偏好</a><a href="#sens">什么会改变答案</a><a href="#map">调查导图</a><a href="#all">全部学区</a><a href="#method">方法</a><a href="#sources">来源</a></nav>
+</div></header>
+
+<style>
+.in{border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px 28px;margin-top:14px}
+.f label,.f .lab{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}
+.f output{color:var(--acct);font-variant-numeric:tabular-nums;white-space:nowrap}
+.f .hint{font-size:13px;color:var(--mut);margin:2px 0 0}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+input[type=number]{font:inherit;font-size:16px;width:7em;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg label{font-weight:500;font-size:15px;display:block;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;background:var(--bg)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+</style>
+<section id="commute" class="band in"><div class="w">
+  <h2>① 你的通勤</h2>
+  <p class="mut">按“门到工位”算单程：开车或走到车站 + LIRR 早高峰车程（7:30–9:30 到 Penn 或 Grand Central）+ 下车到工位，再加上班次少带来的等车时间和换乘。</p>
+  <div class="grid">
+    <div class="f"><label for="home">家到车站<output id="o_home"></output></label><input type="range" id="home" min="0" max="30" step="1" value="10"><p class="hint">开车或步行到 LIRR 站的分钟数</p></div>
+    <div class="f"><label for="last">下车到工位<output id="o_last"></output></label><input type="range" id="last" min="0" max="30" step="1" value="10"><p class="hint">默认假设在曼哈顿中城一带上班（Penn Station 和 Grand Central 都在中城），按你的实际位置调整</p></div>
+    <div class="f"><label for="ideal">理想单程<output id="o_ideal"></output></label><input type="range" id="ideal" min="20" max="90" step="5" value="45"><p class="hint">不超过这个时间，通勤就算满分</p></div>
+    <div class="f"><label for="max">单程上限<output id="o_max"></output></label><input type="range" id="max" min="30" max="130" step="5" value="80"><p class="hint">超过这个时间的学区不考虑</p></div>
+  </div>
+</div></section>
+
+<section id="prefs" class="band in"><div class="w">
+  <h2>② 你看重什么</h2>
+  <p class="mut">0 = 完全不在乎，10 = 最在乎。只有相对大小有意义。</p>
+  <div class="tools" role="group" aria-label="快速设定">
+    <button type="button" data-preset="bal">平衡</button><button type="button" data-preset="com">通勤优先</button><button type="button" data-preset="sch">学业优先</button><button type="button" data-preset="asn">华人社区优先</button>
+  </div>
+  <div class="grid">
+    <div class="f"><label for="wC">通勤时间<output id="o_wC"></output></label><input type="range" id="wC" min="0" max="10" step="1" value="8"></div>
+    <div class="f"><label for="wS">小学成绩<output id="o_wS"></output></label><input type="range" id="wS" min="0" max="10" step="1" value="8"></div>
+    <div class="f"><label for="wA">亚裔学生比例接近你的理想<output id="o_wA"></output></label><input type="range" id="wA" min="0" max="10" step="1" value="4"><p class="hint">粗略代表华人社区；理想比例在下面设</p></div>
+    <div class="f"><label for="wP">能上学区免费 Pre-K<output id="o_wP"></output></label><input type="range" id="wP" min="0" max="10" step="1" value="5"><p class="hint">UPK = 州政府资助、学区提供的免费 Pre-K。打算读私立或请人带，可以调到 0</p></div>
+  </div>
+  <div class="f" style="margin-top:14px"><span class="lab">你对上面这组打分有多确定？</span>
+    <div class="seg" role="radiogroup" aria-label="确定程度">
+      <label><input type="radio" name="conf" value="low"><span>不太确定</span></label>
+      <label><input type="radio" name="conf" value="mid" checked><span>大致如此</span></label>
+      <label><input type="radio" name="conf" value="high"><span>很确定</span></label>
+    </div><p class="hint">越不确定，模拟时权重抖动越大，结果也越分散</p></div>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="f"><span class="lab">成绩看哪一科</span>
+      <div class="seg" role="radiogroup" aria-label="成绩指标">
+        <label><input type="radio" name="metric" value="avg" checked><span>英语数学平均</span></label>
+        <label><input type="radio" name="metric" value="ela"><span>英语</span></label>
+        <label><input type="radio" name="metric" value="math"><span>数学</span></label>
+      </div><p class="hint">3–5 年级州统考达标率，2025–26 学年</p></div>
+    <div class="f"><label for="good">多高就“够好”<output id="o_good"></output></label><input type="range" id="good" min="60" max="100" step="1" value="85"><p class="hint">达到这条线后，更高的分数不再加分；调到 100 就是“越高越好”</p></div>
+    <div class="f"><label for="asian">理想的亚裔学生比例<output id="o_asian"></output></label><input type="range" id="asian" min="0" max="90" step="5" value="50"><p class="hint">16 个学区从 5% 到 78% 不等；全州 10.9%</p></div>
+    <div class="f"><span class="lab">最晚什么时候搬好</span>
+      <div class="seg" role="radiogroup" aria-label="搬家时间">
+        <label><input type="radio" name="move" value="early"><span>赶在 2027 年春报名前住进去</span></label>
+        <label><input type="radio" name="move" value="summer" checked><span>2027 年夏天搬</span></label>
+        <label><input type="radio" name="move" value="k"><span>2028 年夏天搬（只赶上 K）</span></label>
+      </div><p class="hint">按孩子 3–4 岁的默认假设：2027 年秋上 Pre-K、2028 年秋上 K。2027–28 学年的学区 Pre-K 报名和抽签多在 2026 年 12 月到 2027 年春，只收学区居民 <a href="#s8">[8]</a><a href="#s9">[9]</a><a href="#s10">[10]</a><a href="#s11">[11]</a><a href="#s13">[13]</a>；夏天才搬，抽签型学区基本赶不上。仍住纽约市时可以先申请纽约市 Pre-K <a href="#s4">[4]</a>。长岛学区 Pre-K 一般要求 12 月 1 日前满 4 岁；纽约市按出生年份 <a href="#s4">[4]</a>。</p></div>
+  </div>
+  <div class="grid">
+    <label class="chk"><input type="checkbox" id="queens" checked>也考虑皇后区（Bayside、Forest Hills）</label>
+    <label class="chk"><input type="checkbox" id="suffolk" checked>也考虑萨福克县（较远的学区）</label>
+  </div>
+  <details><summary>已经看中纽约市某所划片小学？填它的达标率</summary>
+    <p class="mut" style="margin-top:8px">纽约市学区很大，学区平均分代表不了具体学校。用 <a href="https://schoolsearch.schools.nyc">schoolsearch.schools.nyc</a> 按地址查到划片小学，再在 <a href="https://data.nysed.gov">data.nysed.gov</a> 查它的 3–5 年级达标率，科目要和上面一致（现在是<b id="zsub">英语数学平均</b>）。填进来就用它代替学区平均分。</p>
+    <div class="grid">
+      <div class="f"><label for="z26">Bayside 一带（26 学区）</label><input type="number" id="z26" min="0" max="100" step="0.1" inputmode="decimal" placeholder="例如 85"></div>
+      <div class="f"><label for="z28">Forest Hills 一带（28 学区）</label><input type="number" id="z28" min="0" max="100" step="0.1" inputmode="decimal" placeholder="例如 70"></div>
+    </div>
+  </details>
+  <div class="tools"><button type="button" id="reset">恢复默认</button><button type="button" id="copy">复制我的设置链接</button><span id="copied" class="mut" role="status"></span></div>
+  <input id="copyurl" readonly hidden aria-label="分享链接" style="width:100%;font-size:16px;min-height:44px;margin-top:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+</div></section>
+
+<style>
+#sensl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+#sensl li{background:var(--panel);border-radius:12px;padding:12px 14px}
+#sensl b{display:block;margin-bottom:2px}
+#sensl .chg{color:var(--acct);font-weight:700}
+</style>
+<section id="sens" class="band in"><div class="w">
+  <h2>③ 什么会改变答案</h2>
+  <p class="mut">把某一项看重程度拉到两头（0 或 10），其他不变，重新模拟。领先者变了的地方，就是你最该先想清楚的问题。</p>
+  <ul id="sensl"></ul>
+</div></section>
+
+<style>
+.mm{margin-top:14px}
+.root{display:inline-block;background:var(--band);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700}
+.mm>ul{margin:0 0 0 18px;padding:12px 0 0 0;list-style:none;border-left:2px solid var(--line)}
+.mm>ul>li{position:relative;padding:0 0 18px 22px}
+.mm>ul>li::before{content:"";position:absolute;left:0;top:22px;width:18px;border-top:2px solid var(--line)}
+.node{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.node h3{margin:0;font-size:18px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.node h3 small{font-weight:500;font-size:14px}
+.node .lead{color:var(--acct)}
+.br{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}
+.br div{background:var(--panel);border-radius:10px;padding:8px 12px}
+.br h4{margin:0 0 4px;font-size:14px}
+.br ul{margin:0;padding-left:18px;font-size:14px}
+.br li{margin:2px 0}
+.ct{font-size:14px;margin-top:8px}
+</style>
+<section id="map" class="band in"><div class="w">
+  <h2>④ 你的调查导图</h2>
+  <p class="mut">按你现在的设定，前几名候选各自的长处、风险和该去问的问题。设定一变，导图跟着变。</p>
+  <div class="mm"><span class="root">按你的设定</span><ul id="mm"></ul></div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;color:var(--mut);font-size:13px}
+tr.off td{color:var(--mut)}
+td .s{font-size:13px;color:var(--mut);display:block}
+@media(max-width:600px){table{min-width:0}thead{display:none}tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:0;text-align:left}td:first-child{grid-column:1/-1;font-weight:700;font-size:15px}td:first-child .s{font-weight:400}td[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--mut)}}
+</style>
+<section id="all" class="band in"><div class="w">
+  <h2>⑤ 全部 16 个学区</h2>
+  <p class="mut">门到工位 = 你的两段接驳 + 中位车程 + 等车（早高峰班次越少等得越久）+ 换乘。成绩按上面选的科目，± 是模型假设的一个标准差。平均得分 = 在上限内的模拟里，按你的权重算出的平均分（0–100）。</p>
+  <div class="scroll"><table><thead><tr><th>学区</th><th>最佳</th><th>前三</th><th>平均得分</th><th>门到工位</th><th>成绩</th><th>亚裔</th><th>学区 Pre-K</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<style>
+.flag{border-left:0;background:var(--panel);border-radius:12px;padding:10px 14px;margin:10px 0}
+.flag b{color:var(--acct)}
+#method ul{padding-left:20px}#method li{margin:4px 0}
+</style>
+<section id="method" class="band in"><div class="w">
+  <h2>⑥ 方法与假设</h2>
+  <p>本工具用的是多准则决策里的随机可接受性分析（SMAA）<a href="#s18">[18]</a><a href="#s19">[19]</a>：你给的打分只是一个大概，每次模拟都在它附近随机抽一组权重；通勤、成绩、Pre-K 名额也按它们的不确定性随机抽取；再把每个学区四项得分（各 0–1）加权相加，记下谁最高。重复 4000 次，“最佳的概率”就是它排第一的次数占比。随机数种子固定，所以同样的设定总得到同样的结果。全部计算在你的浏览器里完成，不上传任何数据。</p>
+  <ul>
+    <li><b>通勤得分</b>：门到工位 ≤ 理想时间得 1 分，到上限时降为 0，超过上限的学区当次不参与比较。LIRR 车程按对称三角分布抽取：中位车程居中，最快一班为下限，上限对称取（本工具的假设）<a href="#s3">[3]</a>。</li>
+    <li><b>成绩得分</b>：全州平均得 0 分，到你的“够好线”得 1 分 <a href="#s1">[1]</a>。</li>
+    <li><b>亚裔比例得分</b>：等于你的理想比例时得 1 分，偏离达到 40 个百分点时降为 0 <a href="#s2">[2]</a>。</li>
+    <li><b>Pre-K 得分</b>：按你的搬家时间，拿到学区免费 Pre-K 名额的概率（纽约市指按期申请获得录取）；选择 2028 年才搬时不计入 <a href="#s4">[4]</a>–<a href="#s15">[15]</a>。</li>
+    <li><b>打分的含义</b>：0–10 分作用在各项的范围上，例如“小学成绩”指从全州平均到你的“够好线”这一段，“通勤”指从理想时间到上限这一段。</li>
+    <li><b>怎么读结果</b>：“最佳的概率”会奖励不确定性，数据越不确定，越可能在个别模拟里冲到第一，所以也要看“进前三”和表里的“平均得分”。4000 次模拟的误差约为 1 个百分点；两个学区的最佳概率相差不到 3 个百分点时，本工具说“不分上下”。完全相同的得分随机决定先后。</li>
+  </ul>
+  <div class="flag"><b>⚑ 以下数值是本工具自定的假设，不是查到的数据</b>
+    <ul>
+      <li>等车时间 = 120 分钟窗口 ÷ 早高峰班次 ÷ 2（平均等半个班距）；换乘一次折合 10 分钟。</li>
+      <li>每个学区成绩的年际波动按一个标准差 3 个百分点；参测率低于 85% 时再加宽。纽约市和长岛同样处理；学区内各小学之间的差别没有建模。</li>
+      <li>拿到学区 Pre-K 名额的概率。春季报名前已是居民：纽约市 90–100%，“居民都能报”75–100%，抽签 20–80%，未核实 0–100%。2027 年夏天才搬：纽约市 60–100%，“居民都能报”50–100%，抽签 0–20%，未核实 0–50%。本工具没有找到抽签型学区的中签率数据。</li>
+      <li>“确定程度”对应权重抖动：不太确定 / 大致如此 / 很确定 = 狄利克雷浓度 4 / 15 / 60。</li>
+    </ul></div>
+  <div class="flag"><b>⚑ 没有纳入的因素</b>
+    <ul>
+      <li>房价、房产税和学区房保值：预算因家庭而异，本工具也没有找到统一口径的学区级数据；可以按调查导图里的问题向经纪人要。</li>
+      <li>只算了 LIRR，没算地铁；没有区分到 Penn 还是 Grand Central；只有一个学年（2025–26）的成绩。</li>
+      <li>学区平均分不等于你家划片学校的成绩；亚裔学生比例只是华人社区的粗略代理。</li>
+    </ul></div>
+</div></section>
+
+<style>
+#sources{padding-bottom:80px}#sources ol{padding-left:22px;font-size:14px}#sources li{margin:5px 0;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--mut)}
+#mini{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--band);color:#fff;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));font-size:14px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+#mini[hidden]{display:none}#mini a{color:#fff;font-weight:700}
+</style>
+<section id="sources" class="band in"><div class="w">
+  <h2>来源</h2>
+  <ol>
+    <li id="s1">New York State Education Department, 2025–26 学校成绩报告（各学区 3–5 年级英语、数学达标率与参测率），data.nysed.gov：<span id="srcd"></span></li>
+    <li id="s2">New York State Education Department, 2025–26 学年入学人数（按族裔），data.nysed.gov enrollment 页面（各学区同上 instid）。<a href="https://data.nysed.gov/enrollment.php?year=2026&amp;instid=800000081568">全州页面</a></li>
+    <li id="s3">MTA, LIRR 平日时刻表（2026-11-09 至 2027-02-28 有效）：<a href="https://www.mta.info/schedules/lirr/port-washington">Port Washington</a>、<a href="https://www.mta.info/schedules/lirr/oyster-bay">Oyster Bay</a>、<a href="https://www.mta.info/schedules/lirr/port-jefferson">Port Jefferson</a>、<a href="https://www.mta.info/schedules/lirr/hempstead">Hempstead</a>、<a href="https://www.mta.info/schedules/lirr/ronkonkoma">Ronkonkoma</a>、<a href="https://www.mta.info/schedules/lirr/babylon">Babylon</a>、<a href="https://www.mta.info/schedules/lirr/far-rockaway">Far Rockaway</a>、<a href="https://www.mta.info/schedules/lirr/long-beach">Long Beach</a>、<a href="https://www.mta.info/schedules/lirr/west-hempstead">West Hempstead</a> 线</li>
+    <li id="s4">NYC Public Schools, Pre-K：<a href="https://schools.nyc.gov/ChoicesEnrollment/PreK">schools.nyc.gov/ChoicesEnrollment/PreK</a></li>
+    <li id="s5">NYC Mayor's Office（2026-02）：按期申请 3-K / Pre-K 的家庭都会获得录取。<a href="https://www.nyc.gov/mayors-office/news/2026/02/ahead-of-feb--27-deadline--mayor-mamdani-urges-families-to-apply.html">nyc.gov</a></li>
+    <li id="s6">InsideSchools, Pre-K, 3-K and 2-K：<a href="https://insideschools.org/pre-kindergarten/your-options">insideschools.org</a></li>
+    <li id="s7">NYSED, Prekindergarten in New York State: Family FAQs（登记不保证有位）：<a href="https://www.nysed.gov/sites/default/files/programs/early-learning/prekindergarten-in-new-york-state-family-frequently-asked-questions-answered.pdf">nysed.gov（PDF）</a></li>
+    <li id="s8">The Island 360（Great Neck UPK 2024–25 通知：居民都能报，12 月 1 日起登记到学年末；上午 / 下午班需要抽签时只看 12 月 20 日前的申请）：<a href="https://archive.theisland360.com/?p=99374344">theisland360.com</a></li>
+    <li id="s9">Garden City Public Schools, Universal Pre-K Lottery 2026–27：<a href="https://gardencity.k12.ny.us/upk-registration-2">gardencity.k12.ny.us</a></li>
+    <li id="s10">Jericho UFSD, Pre-K Lottery：<a href="https://www.jerichoschools.org/pre-k-lottery">jerichoschools.org</a></li>
+    <li id="s11">Port Washington UFSD, Pre-Kindergarten Information：<a href="https://www.portnet.org/PREK/">portnet.org</a></li>
+    <li id="s12">Syosset CSD, UPK Registration Information（2025–26）：<a href="https://ny50000216.schoolwires.net/domain/336">syosset 学区网站</a></li>
+    <li id="s13">Commack UFSD, Universal Pre-Kindergarten：<a href="https://commack.k12.ny.us/upk">commack.k12.ny.us</a></li>
+    <li id="s14">Citizen Portal 会议摘要（2026-03-27，Manhasset 学区董事会讨论 UPK；网站标明为 AI 生成，二手来源）：<a href="https://cpo.soar.com/articles/7736488/New-York/Manhasset-board-discusses-state-universal-pre-K-proposal-officials-say-program-unlikely-for-next-year">cpo.soar.com</a></li>
+    <li id="s15">New York State Governor（2026-09-02）：2028–29 学年起全州 4 岁 Pre-K 普及。<a href="https://www.governor.ny.gov/news/governor-hochul-launches-historic-expansion-free-pre-k-seats-more-400-school-districts-across">governor.ny.gov</a></li>
+    <li id="s16">NYSED Office of Counsel（入学年龄：12 月 1 日前满 5 岁可上 K）：<a href="https://counsel.nysed.gov/Decisions/volume60/d17976">counsel.nysed.gov</a></li>
+    <li id="s17">NYS Department of Taxation and Finance, Personal income tax facts（纽约市居民所得税最高 3.876%）：<a href="https://www.tax.ny.gov/pdf/data/tf-personal-income-tax.pdf">tax.ny.gov（PDF）</a></li>
+    <li id="s18">Lahdelma R, Hokkanen J, Salminen P. SMAA – Stochastic multiobjective acceptability analysis. <i>European Journal of Operational Research</i> 1998;106(1):137–143. <a href="https://doi.org/10.1016/S0377-2217(97)00163-X">doi:10.1016/S0377-2217(97)00163-X</a></li>
+    <li id="s19">Lahdelma R, Salminen P. SMAA-2: Stochastic multicriteria acceptability analysis for group decision making. <i>Operations Research</i> 2001;49(3):444–454. <a href="https://doi.org/10.1287/opre.49.3.444.11220">doi:10.1287/opre.49.3.444.11220</a></li>
+    <li id="s20">延伸观看：Alliance for Impact，《打破信息差：纽约长岛学区购房与择校指南》（2025-09-17，地产经纪人讲座）：<a href="https://www.youtube.com/watch?v=zzaSpw74FPU">YouTube</a>。本工具没有引用其中的具体说法。</li>
+  </ol>
+  <footer><p>数据整理于 2026 年 12 月。本工具只帮你理清思路，不构成购房、法律或财务建议；入学资格、学区边界和 Pre-K 安排以各学区和纽约市教育局的最新公告为准。</p></footer>
+</div></section>
+
+<div id="mini" hidden></div>
+
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script>
+{
+  const D = window.LI_DATA, E = window.LIEngine;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pct = p => p >= 0.995 ? '>99%' : p > 0 && p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+  const short = n => n.split('（')[0];
+  const CN = { commute: '通勤时间', school: '小学成绩', community: '亚裔比例', prek: '学区 Pre-K' };
+  const UPK = { nyc: '按期申请都获录取', open: '居民都能报', lottery: '抽签', unknown: '未核实' };
+  const METRIC = { avg: '英语数学平均', ela: '英语', math: '数学' };
+  const KEY = 'li-decide-v1';
+  const SLIDERS = ['home', 'last', 'ideal', 'max', 'wC', 'wS', 'wA', 'wP', 'good', 'asian'];
+  const UNIT = { home: ' 分钟', last: ' 分钟', ideal: ' 分钟', max: ' 分钟', good: '%', asian: '%' };
+  const byId = Object.fromEntries(D.map(d => [d.id, d]));
+  const radio = n => { const e = document.querySelector('input[name=' + n + ']:checked'); return e ? e.value : ''; };
+  const setRadio = (n, v) => document.querySelectorAll('input[name=' + n + ']').forEach(e => { e.checked = e.value === v; });
+
+  function readP() {
+    return E.clean({
+      home: $('home').value, last: $('last').value, ideal: $('ideal').value, max: $('max').value,
+      w: { commute: $('wC').value, school: $('wS').value, community: $('wA').value, prek: $('wP').value },
+      conf: radio('conf'), metric: radio('metric'), move: radio('move'),
+      good: $('good').value, asianIdeal: $('asian').value,
+      queens: $('queens').checked, suffolk: $('suffolk').checked, z26: $('z26').value, z28: $('z28').value
+    });
+  }
+  function writeP(Q) {
+    const P = E.clean(Q || {});
+    $('home').value = P.home; $('last').value = P.last; $('ideal').value = P.ideal; $('max').value = P.max;
+    $('wC').value = P.w.commute; $('wS').value = P.w.school; $('wA').value = P.w.community; $('wP').value = P.w.prek;
+    $('good').value = P.good; $('asian').value = P.asianIdeal;
+    setRadio('conf', P.conf); setRadio('metric', P.metric); setRadio('move', P.move);
+    $('queens').checked = P.queens; $('suffolk').checked = P.suffolk;
+    $('z26').value = P.z26 === null ? '' : P.z26; $('z28').value = P.z28 === null ? '' : P.z28;
+  }
+  const PRESETS = {
+    bal: { commute: 8, school: 8, community: 4, prek: 5 }, com: { commute: 10, school: 6, community: 3, prek: 4 },
+    sch: { commute: 5, school: 10, community: 3, prek: 4 }, asn: { commute: 6, school: 7, community: 9, prek: 4 }
+  };
+
+  function labels(P) {
+    SLIDERS.forEach(id => { $('o_' + id).textContent = $(id).value + (UNIT[id] || ''); });
+    if (+$('ideal').value > P.ideal) $('o_ideal').textContent = $('ideal').value + ' 分钟（按 ' + P.ideal + ' 计）';
+    $('zsub').textContent = METRIC[P.metric];
+  }
+
+  function bars(R) {
+    const rows = R.rows.filter(x => x.included && (x.pBest > 0 || x.pTop3 > 0)).slice(0, 7);
+    const lead = rows[0] && rows[0].pBest > 0 && !R.close ? rows[0].id : null;
+    $('bars').innerHTML = rows.map(x =>
+      '<div class="r' + (x.id === lead ? ' lead' : '') + '"><span class="n">' + esc(x.name) + '</span>' +
+      '<span class="b" role="img" aria-label="' + esc(x.name) + ' 最佳概率 ' + pct(x.pBest) + '，进前三概率 ' + pct(x.pTop3) + '">' +
+      '<i class="t3" style="width:' + (x.pTop3 * 100).toFixed(1) + '%"></i><i class="b1" style="width:' + (x.pBest * 100).toFixed(1) + '%"></i></span>' +
+      '<span class="v">' + pct(x.pBest) + '<small>前三 ' + pct(x.pTop3) + '</small></span></div>').join('');
+    const rest = R.rows.filter(x => x.included).slice(rows.length).reduce((a, x) => a + x.pBest, 0);
+    $('nsim').textContent = R.n + ' 次模拟' + (rest > 0.004 ? '，其余学区合计 ' + pct(rest) : '');
+    $('none').hidden = !(R.pNone > 0.004);
+    $('none').textContent = '有 ' + pct(R.pNone) + ' 的模拟里，没有任何学区在你的单程上限之内。';
+    const a = R.rows[0], b = R.rows[1];
+    if (!a || a.pBest === 0) {
+      $('sum').textContent = '在你的单程上限内找不到学区。把“单程上限”调高，或把“家到车站”“下车到工位”调低。';
+      $('mini').innerHTML = '<span>没有学区在你的单程上限内</span><a href="#res">看结果</a>';
+      return;
+    }
+    const top3 = R.rows.slice(0, 3).filter(x => x.pBest > 0);
+    const chip = R.close ? '不分上下：差距在模拟误差之内，两个都值得实地看' : a.pBest >= 0.6 ? '结果比较稳：大多数模拟里都是它' : a.pBest >= 0.35 ? '有竞争：前两三名都值得实地看看' : '很分散：先想清楚哪一项最重要（见第 ③ 部分）';
+    const head = R.close
+      ? '<b>' + esc(a.name) + '</b> 和 <b>' + esc(b.name) + '</b> 不分上下（' + pct(a.pBest) + ' 对 ' + pct(b.pBest) + '）'
+      : '<b>' + esc(a.name) + '</b> 在 ' + pct(a.pBest) + ' 的模拟中排第一' + (b && b.pBest > 0 ? '，其次是 ' + esc(b.name) + '（' + pct(b.pBest) + '）' : '');
+    $('sum').innerHTML = head + '。前 ' + top3.length + ' 名合计 ' + pct(top3.reduce((s, x) => s + x.pBest, 0)) + '。' +
+      (top3.some(x => byId[x.id].nyc && !x.override) ? '<br><small>纽约市学区内各小学差别很大：选定地址后，在第 ② 部分填入划片小学的达标率会更准。</small>' : '') +
+      (R.fallback ? '<br><small>你把四项都设成了 0（或只在乎 Pre-K 却选择 2028 年才搬），这里暂按通勤和成绩各一半计算。</small>' : '') +
+      '<br><span class="chip">' + chip + '</span>';
+    $('mini').innerHTML = '<span>最可能：</span>' + top3.map(x => '<span>' + esc(short(x.name)) + ' ' + pct(x.pBest) + '</span>').join('') + '<a href="#res">看结果</a>';
+  }
+
+  function sens(P, R, S) {
+    const lead = R.rows[0];
+    if (!lead || lead.pBest === 0) { $('sensl').innerHTML = '<li>先让至少一个学区落在单程上限之内。</li>'; return; }
+    $('sensl').innerHTML = S.map(s => {
+      if (s.k === 'prek' && P.move === 'k') return '<li><b>学区 Pre-K</b>你选择 2028 年才搬，Pre-K 不影响选择。</li>';
+      const line = (lvl, txt) => {
+        const x = s[lvl];
+        if (x.current) return '<div>' + txt + ' → <span class="mut">就是你现在的设定</span></div>';
+        return '<div>' + txt + ' → <span class="' + (x.flip ? 'chg' : '') + '">' + esc(x.leaderName) + ' ' + pct(x.pLeader) + '</span>' +
+          (x.leader !== lead.id ? '<span class="mut">（' + esc(short(lead.name)) + ' ' + pct(x.pOld) + '）</span>' : '') +
+          (x.fallback ? '<span class="mut">（四项全为 0，按通勤和成绩各半）</span>' : '') + '</div>';
+      };
+      const flips = (s[0].flip || s[10].flip);
+      return '<li><b>' + CN[s.k] + (flips ? '：会改变答案' : '：不改变领先者') + '</b>' + line(0, '完全不在乎') + line(10, '最在乎（10 分）') + '</li>';
+    }).join('');
+  }
+
+  function nodes(P, R) {
+    const cand = R.rows.filter(x => x.included && x.pFeasible > 0);
+    const show = cand.filter(x => x.pBest >= 0.02).slice(0, 3);
+    cand.forEach(x => { if (show.length < 3 && !show.includes(x) && x.pTop3 >= 0.2) show.push(x); });
+    const doors = cand.map(x => x.door).sort((a, b) => a - b);
+    const floor = P.metric === 'ela' ? E.STATE.ela : P.metric === 'math' ? E.STATE.math : (E.STATE.ela + E.STATE.math) / 2;
+    const prekOn = P.move !== 'k';
+    const items = show.map((x, i) => {
+      const d = byId[x.id], good = [], risk = [], ask = [];
+      if (x.door <= P.ideal + 5 || x.door <= doors[Math.min(2, doors.length - 1)]) good.push('门到工位约 ' + Math.round(x.door) + ' 分钟（' + d.station + ' 站，早高峰 ' + d.trains + ' 班）');
+      if (x.score >= P.good - 3) good.push(METRIC[P.metric] + '达标率 ' + x.score.toFixed(1) + '%（全州 ' + floor.toFixed(1) + '%）');
+      if (Math.abs(d.asian - P.asianIdeal) <= 10) good.push('亚裔学生 ' + d.asian + '%，接近你设的 ' + P.asianIdeal + '%');
+      if (prekOn && (d.upk === 'nyc' || d.upk === 'open')) good.push(d.upkNote);
+      if (!good.length) good.push('各项比较均衡，没有特别突出的一项');
+      if (prekOn && ['lottery', 'unknown'].includes(d.upk)) risk.push('Pre-K：' + d.upkNote + (d.upk === 'lottery' && P.move === 'summer' ? '；夏天才搬，多半赶不上抽签' : ''));
+      if (prekOn && d.risk) risk.push('Pre-K：' + d.risk);
+      if (d.nyc && !x.override) risk.push('学区平均分代表不了你家的划片小学（可在第 ② 部分填入具体学校）');
+      if (d.nyc) risk.push('纽约市居民另缴市所得税（最高 3.876%）');
+      if (d.trains < 8) risk.push('早高峰（7:30–9:30 到站）只有 ' + d.trains + ' 班，时间不灵活');
+      if (d.oneSeat < 90) risk.push('约 ' + (100 - d.oneSeat) + '% 的车次要换乘');
+      if (d.tested < 85) risk.push('参加州考的学生只有 ' + d.tested + '%，分数代表性有限');
+      if (x.pFeasible < 0.95) risk.push(pct(1 - x.pFeasible) + ' 的模拟超出你的单程上限');
+      if (x.score < P.good - 10) risk.push(METRIC[P.metric] + '达标率 ' + x.score.toFixed(1) + '%，低于你的“够好线”');
+      if (!risk.length) risk.push('数据里没看到明显短板，重点去实地核实');
+      const phone = d.phone ? d.who + ' ' + d.phone : '学区办公室';
+      if (prekOn) {
+        if (d.upk === 'nyc') ask.push('2027 年 1–2 月在 MySchools 申请 Pre-K，志愿填满（以 2027 年公布的日期为准）');
+        else if (d.upk === 'open') ask.push('打 ' + phone + '：2027–28 学年 UPK 是否仍然居民都能报？上午 / 下午班怎么分？');
+        else if (d.upk === 'lottery') ask.push('打 ' + phone + (P.move === 'early' ? '：2027–28 学年 UPK 何时截止、往年中签率多少？' : '：2027 年夏天才搬来，还能排 UPK 候补吗？'));
+        else ask.push('问 ' + phone + '：2027–28 学年是否开办 UPK？是否抽签？');
+      }
+      if (d.nyc) ask.push('用 schoolsearch.schools.nyc 按地址查划片小学，把它的达标率填进第 ② 部分');
+      ask.push('按 ' + d.station + ' 站计算：实测从看中的房子到车站几分钟，改“家到车站”');
+      const contact = (d.phone ? '<a href="tel:+1' + esc(d.phone.replace(/-/g, '')) + '">' + esc(d.phone) + '</a>（' + esc(d.who) + '）· ' : '') +
+        (d.site ? '<a href="' + esc(d.site) + '">' + esc(d.site.replace(/^https?:\/\/(www\.)?/, '')) + '</a> · ' : '') +
+        '<a href="' + esc(d.url) + '">州成绩报告</a>';
+      const li = arr => '<ul>' + arr.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+      return '<li><div class="node"><h3><span class="' + (i === 0 && !R.close ? 'lead' : '') + '">' + esc(x.name) + '</span><small>最佳 ' + pct(x.pBest) + ' · 前三 ' + pct(x.pTop3) + ' · 平均得分 ' + Math.round(x.meanU * 100) + ' · ' + esc(d.county) + '</small></h3>' +
+        '<div class="br"><div><h4>长处</h4>' + li(good) + '</div><div><h4>风险与不确定</h4>' + li(risk) + '</div><div><h4>下一步去问</h4>' + li(ask) + '</div></div>' +
+        '<p class="ct">' + contact + '</p></div></li>';
+    });
+    const always = ['签约前请学区注册处按门牌号确认属于哪个学区：邮寄地址上的镇名常常和学区对不上',
+      '请经纪人提供近几年同类房成交价和房产税账单（本工具没有计入房价、房产税和保值）',
+      '工作日早高峰实地试坐一次，从看中的车站坐到 Penn 或 Grand Central',
+      '周末中文学校、华人超市和儿科诊所离得多远（本工具只用亚裔学生比例近似社区）'];
+    if (P.move === 'summer') always.unshift('2027 年夏天才搬：可以先用现在的纽约市住址申请 Pre-K（2027 年 1–2 月），搬家后再问新学区有没有空位');
+    items.push('<li><div class="node"><h3>不管选哪里都要做</h3><div class="br"><div><ul>' + always.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div></div>' +
+      '<p class="ct">纽约市招生热线 <a href="tel:+17189352009">718-935-2009</a> · <a href="https://www.myschools.nyc">MySchools.nyc</a></p></div></li>');
+    $('mm').innerHTML = items.join('');
+  }
+
+  function table(P, R) {
+    const rows = D.map(d => R.rows.find(x => x.id === d.id)).sort((a, b) => b.pBest - a.pBest || b.pTop3 - a.pTop3 || b.meanU - a.meanU);
+    $('tb').innerHTML = rows.map(x => {
+      const d = byId[x.id], on = x.included && x.pFeasible > 0;
+      return '<tr class="' + (x.included ? '' : 'off') + '"><td>' + esc(x.name) + '<span class="s">' + esc(d.county) + ' · ' + esc(d.station) + ' 站</span></td>' +
+        '<td data-l="最佳">' + (x.included ? pct(x.pBest) : '已排除') + '</td><td data-l="前三">' + (x.included ? pct(x.pTop3) : '–') + '</td>' +
+        '<td data-l="平均得分">' + (on ? Math.round(x.meanU * 100) : '–') + '</td>' +
+        '<td data-l="门到工位">' + Math.round(x.door) + ' 分' + (x.included && x.pFeasible < 1 ? '<span class="s">' + pct(x.pFeasible) + ' 在上限内</span>' : '') + '</td>' +
+        '<td data-l="成绩">' + x.score.toFixed(1) + '%<span class="s">±' + x.sd.toFixed(0) + (x.override ? ' · 你填的' : '') + '</span></td>' +
+        '<td data-l="亚裔">' + d.asian + '%</td><td data-l="学区 Pre-K">' + UPK[d.upk] + (d.upkSrc ? ' <a href="#s' + d.upkSrc + '">[' + d.upkSrc + ']</a>' : '') + '</td></tr>';
+    }).join('');
+  }
+
+  // settings: a shared #s= link (base64url JSON) wins once, is then removed from the address; otherwise localStorage
+  let fromLink = false;
+  function load() {
+    const h = location.hash;
+    if (h.indexOf('#s=') === 0) {
+      let P = null;
+      try {
+        let b = decodeURIComponent(h.slice(3)).replace(/-/g, '+').replace(/_/g, '/');
+        while (b.length % 4) b += '=';
+        P = JSON.parse(atob(b));
+      } catch (e) { P = null; }
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      if (P && typeof P === 'object') { fromLink = true; $('note').hidden = false; $('note').textContent = '已按分享链接里的设定打开。你改动后会保存为你自己的设定。'; return P; }
+      $('note').hidden = false; $('note').textContent = '这个分享链接读不出来，已按默认设定打开。';
+    }
+    try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; }
+  }
+  function save(P) { if (fromLink) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+
+  function render() {
+    const P = readP(); labels(P);
+    const R = E.run(D, P), S = E.sensitivity(D, P, R);
+    bars(R); sens(P, R, S); nodes(P, R); table(P, R); save(P);
+  }
+  let timer = 0;
+  const touched = () => { fromLink = false; $('note').hidden = true; };
+  const soon = () => { clearTimeout(timer); timer = setTimeout(render, 90); };
+  document.addEventListener('input', e => { if (e.target.matches('input') && e.target.id !== 'copyurl') { touched(); if (e.target.type === 'range') labels(readP()); soon(); } });
+  document.addEventListener('change', e => { if (e.target.matches('input') && e.target.id !== 'copyurl') { touched(); soon(); } });
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    const w = PRESETS[b.dataset.preset];
+    $('wC').value = w.commute; $('wS').value = w.school; $('wA').value = w.community; $('wP').value = w.prek;
+    touched(); render();
+  }));
+  $('reset').addEventListener('click', () => { writeP(E.defaults()); touched(); render(); });
+  $('copy').addEventListener('click', () => {
+    const code = btoa(JSON.stringify(readP())).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const url = location.href.split('#')[0] + '#s=' + code;
+    const fallback = () => { $('copied').textContent = '请手动复制下面的链接'; $('copyurl').hidden = false; $('copyurl').value = url; $('copyurl').select(); };
+    try { navigator.clipboard.writeText(url).then(() => { $('copied').textContent = '已复制，发给家人就能看到同样的设定'; $('copyurl').hidden = true; }, fallback); } catch (e) { fallback(); }
+  });
+  $('srcd').innerHTML = D.map(d => '<a href="' + esc(d.url) + '">' + esc(short(d.name)) + '</a>').join('、') +
+    '；<a href="https://data.nysed.gov/essa.php?year=2026&amp;instid=800000081568">全州</a>';
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { es.forEach(en => { $('mini').hidden = en.isIntersecting; }); });
+    io.observe($('res'));
+  }
+  try { writeP(load()); } catch (e) { writeP(E.defaults()); }
+  render();
+}
+</script>
+</body>
+</html>
