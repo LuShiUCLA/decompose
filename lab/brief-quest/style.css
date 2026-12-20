@@ -1,0 +1,41 @@
+@font-face { font-family: Nunito; font-weight: 400; font-display: swap; src: url(fonts/nunito-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 700 800; font-display: swap; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(fonts/nunito-latin-900-normal.woff2) format("woff2"); }
+:root { --ink: #3b3355; --soft: #7a6f99; --pink: #ff8fab; --paper: #fffaf3; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #fde8f1; color: var(--ink); font-family: Nunito, "Segoe UI", system-ui, sans-serif; }
+#stage, #stage canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+[hidden] { display: none !important; }
+#hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; pointer-events: none; z-index: 5; }
+#hud .spacer { flex: 1; }
+.pill { background: rgba(255,255,255,.88); border: 2px solid #eadff5; border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 15px; box-shadow: 0 2px 8px rgba(59,51,85,.12); }
+.btn { pointer-events: auto; cursor: pointer; color: var(--ink); font-family: inherit; }
+.btn:hover, .btn:focus-visible { border-color: var(--pink); outline: none; }
+#captions { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(860px, 94vw); background: rgba(59,51,85,.86); color: #fff; border-radius: 18px; padding: 12px 18px; z-index: 5; pointer-events: none; }
+#captions p { margin: 0; font-size: clamp(14px, 1.7vw, 18px); line-height: 1.38; font-weight: 700; }
+#captions .now { color: #ffd6e2; }
+#hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(255,255,255,.92); border-radius: 999px; padding: 8px 18px; font-weight: 800; z-index: 5; pointer-events: none; font-size: 15px; text-align: center; max-width: 94vw; }
+#panel { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; overflow: auto; z-index: 10; background: rgba(253,232,241,.55); backdrop-filter: blur(3px); }
+#panel.off { display: none; }
+.card { background: var(--paper); border: 3px solid #f2d9e6; border-radius: 28px; padding: 22px 26px; width: min(860px, 100%); box-shadow: 0 10px 40px rgba(59,51,85,.18); }
+.keyart { width: 100%; height: auto; border-radius: 18px; display: block; margin-bottom: 8px; }
+h1 { margin: 6px 0 4px; font-weight: 900; font-size: clamp(28px, 5vw, 46px); line-height: 1.05; }
+h1 span { display: block; font-size: .5em; color: var(--pink); letter-spacing: .08em; text-transform: uppercase; }
+h2 { font-weight: 900; margin: 4px 0 8px; }
+.lead { font-size: 18px; line-height: 1.45; }
+.how { padding-left: 22px; line-height: 1.5; font-size: 16px; }
+.small { font-size: 13.5px; color: var(--soft); line-height: 1.45; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.big { font-family: inherit; font-weight: 900; font-size: 19px; background: var(--pink); color: #fff; border: 0; border-radius: 999px; padding: 13px 26px; cursor: pointer; box-shadow: 0 4px 0 #e0678a; }
+.big:hover, .big:focus-visible { filter: brightness(1.05); outline: 3px solid #ffd166; }
+.big:active { transform: translateY(2px); box-shadow: 0 2px 0 #e0678a; }
+.name { display: block; font-weight: 800; margin-top: 8px; }
+.name input { font: inherit; padding: 6px 12px; border-radius: 12px; border: 2px solid #eadff5; margin-left: 6px; }
+#vr-slot button { position: static !important; transform: none !important; left: auto !important; bottom: auto !important; font-family: inherit !important; border-radius: 999px !important; background: var(--ink) !important; opacity: 1 !important; padding: 12px 20px !important; font-weight: 900 !important; }
+#paused { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: rgba(59,51,85,.25); }
+.miss { background: #fff; border-radius: 16px; padding: 10px 14px; margin: 8px 0; border-left: 6px solid var(--pink); }
+.miss b { display: block; }
+.miss .ok { color: #1f8f4e; font-weight: 800; }
+.score-big { font-size: 40px; font-weight: 900; margin: 0; }
+.src li { margin: 6px 0; font-size: 14px; line-height: 1.4; }
+a { color: #c2456c; }
