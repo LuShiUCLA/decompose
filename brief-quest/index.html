@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Daily Brief: Evidence Edition</title>
+<meta name="description" content="A first-person 3D and VR study game: watch five four-minute evidence briefings on research about ADHD diagnosis and household language, then answer with a slingshot.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='44' rx='18' fill='%23fff' stroke='%233b3355' stroke-width='4'/%3E%3Ccircle cx='23' cy='31' r='5' fill='%233b3355'/%3E%3Ccircle cx='41' cy='31' r='5' fill='%233b3355'/%3E%3Cellipse cx='15' cy='40' rx='5' ry='3' fill='%23ffb3c7'/%3E%3Cellipse cx='49' cy='40' rx='5' ry='3' fill='%23ffb3c7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="hud" hidden>
+  <div class="pill" id="hud-stage">Briefing 1 of 5</div>
+  <div class="pill" id="hud-clock">4:00</div>
+  <div class="pill" id="hud-score">0 points</div>
+  <div class="spacer"></div>
+  <button class="pill btn" id="btn-pause" title="Pause (P)">Pause</button>
+  <button class="pill btn" id="btn-voice" title="Narration on or off (V)">Voice: on</button>
+  <button class="pill btn" id="btn-cc" title="Captions on or off (T)">Captions: on</button>
+</div>
+
+<div id="captions" hidden><p id="cap-text"></p></div>
+<div id="hint" hidden></div>
+<div id="paused" hidden><div class="card"><h2>Paused</h2><p>Press P or the button to keep going.</p><button class="big" id="btn-resume">Resume</button></div></div>
+
+<div id="panel">
+  <div class="card" id="title-card">
+    <img src="assets/keyart.png" alt="" class="keyart" width="1600" height="900">
+    <h1>The Daily Brief<span>Evidence Edition</span></h1>
+    <p class="lead">Good morning, President. Your science advisor, Pip, has five research papers to brief you on. They are the five new references that most strengthened a study of ADHD diagnoses in families who speak a language other than English at home.</p>
+    <ol class="how">
+      <li>Watch a <b>4-minute</b> kawaii briefing on one paper. Pip narrates; captions are on.</li>
+      <li>Answer <b>4 questions, 30 seconds each</b>. Pull the slingshot back, aim, and let go at the target with the right answer.</li>
+      <li>See your score and an explanation for each miss. Repeat for all <b>5 papers</b>.</li>
+    </ol>
+    <label class="name">Your name on the desk nameplate <input id="player-name" maxlength="18" placeholder="Optional" autocomplete="off"></label>
+    <div class="row">
+      <button class="big" id="btn-start">Start the briefing</button>
+      <span id="vr-slot"></span>
+    </div>
+    <p class="small">Controls. Mouse or touch: drag to look around during briefings; during questions, drag back from anywhere and release to shoot. Keyboard: A, B, C or D auto-aims at that target; P pauses; V toggles the voice; T toggles captions. VR headset: press Enter VR, then squeeze the trigger, pull your hand back toward you, and release.</p>
+    <p class="small">Everything Pip says is taken from the cited papers' PubMed records and the study manuscript. <a href="sources.html" target="_blank" rel="noopener">See the sources and quote audit</a>.</p>
+  </div>
+  <div class="card" id="result-card" hidden></div>
+</div>
+
+<noscript><p style="padding:2em">This game needs JavaScript and WebGL.</p></noscript>
+<script type="module" src="game.js"></script>
+</body>
+</html>
