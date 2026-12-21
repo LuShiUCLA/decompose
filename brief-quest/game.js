@@ -12,7 +12,14 @@ const $ = (id) => document.getElementById(id);
 STAGES.forEach((s, i) => (s.idx = i));
 
 // ---------- renderer, scene, camera ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+catch (e) {
+  $("title-card").replaceChildren(Object.assign(document.createElement("h1"), { textContent: "3D graphics are not available" }),
+    Object.assign(document.createElement("p"), { textContent: "This browser or device could not start WebGL, which the game needs. Try an up-to-date Chrome, Edge, Firefox or Safari, or turn on hardware acceleration. You can still read every briefing and question, with sources, on the text version." }),
+    Object.assign(document.createElement("a"), { href: "sources.html", textContent: "Open the text version (contains the quiz answers)" }));
+  throw e;
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -153,7 +160,7 @@ function buildPip() {
 
 // ---------- quiz targets ----------
 const targets = [];
-const SLOTS = [new THREE.Vector3(-2.5, 1.45, -3.9), new THREE.Vector3(-0.95, 1.95, -4.7), new THREE.Vector3(0.95, 1.5, -4.3), new THREE.Vector3(2.5, 1.9, -4.0)];
+const SLOTS = [new THREE.Vector3(-2.65, 1.45, -3.9), new THREE.Vector3(-0.95, 1.95, -4.7), new THREE.Vector3(0.95, 1.5, -4.3), new THREE.Vector3(2.65, 1.9, -4.0)];
 function makeCritter(color) {
   const g = new THREE.Group(), puff = toon("#ffffff");
   [[0, 0, 0, 0.42], [-0.32, -0.06, 0, 0.3], [0.32, -0.06, 0, 0.3], [0, 0.2, -0.05, 0.32]].forEach(([x, y, z, r]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), puff); m.position.set(x, y, z); g.add(m); });
@@ -166,7 +173,7 @@ function makeCritter(color) {
 function buildTargets() {
   for (let i = 0; i < 4; i++) {
     const root = new THREE.Group(), critter = makeCritter(TARGET_COLORS[i]), sign = canvasTex(600, 330);
-    const signM = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.99), new THREE.MeshBasicMaterial({ map: sign.t, transparent: true }));
+    const signM = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.88), new THREE.MeshBasicMaterial({ map: sign.t, transparent: true }));
     signM.position.y = -1.0; root.add(critter, signM); root.visible = false; scene.add(root);
     targets.push({ root, critter, sign, signM, i, state: "" });
   }
@@ -238,22 +245,43 @@ function renderCaption(text) {
 
 // ---------- game state ----------
 const G = {
-  phase: "title", stage: 0, slide: 0, t: 0, q: 0, qT: 0, paused: false, name: "",
+  phase: "title", stage: 0, slide: 0, t: 0, q: 0, qT: 0, paused: false, name: "", relaxed: false,
   stageRes: [], points: 0, correct: 0, asked: 0, feedback: null, locked: false
 };
 const order = () => STAGES[G.stage].questions[G.q];
 
 function setPhase(p) { G.phase = p; G.t = 0; updateHud(); }
-function startGame() {
+const SAVE_KEY = "dailybrief.progress.v1";
+function saveProgress() { // after each finished briefing; kept only in this browser
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ done: G.stage + 1, name: G.name, relaxed: G.relaxed, points: G.points, correct: G.correct, asked: G.asked, stageRes: G.stageRes })); } catch (e) { /* private mode */ }
+}
+function loadProgress() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.done >= 1 && s.done < STAGES.length && Array.isArray(s.stageRes) ? s : null; } catch (e) { return null; }
+}
+function clearProgress() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* private mode */ } }
+function readOptions() {
   G.name = $("player-name").value.trim().slice(0, 18);
+  G.relaxed = $("relaxed").checked;
   drawNameplate(G.name);
   lookYaw = 0; lookPitch = 0.04;
+}
+function resumeGame() {
+  const s = loadProgress(); if (!s) return startGame();
+  $("player-name").value = s.name || ""; $("relaxed").checked = !!s.relaxed; readOptions();
+  Object.assign(G, { stage: s.done, points: s.points, correct: s.correct, asked: s.asked, stageRes: s.stageRes });
+  $("panel").classList.add("off"); $("hud").hidden = false;
+  beep("slide");
+  startBrief();
+}
+function startGame() {
+  clearProgress(); readOptions();
   Object.assign(G, { stage: 0, points: 0, correct: 0, asked: 0, stageRes: [] });
   $("panel").classList.add("off"); $("hud").hidden = false;
   beep("slide");
   startBrief();
 }
 function startBrief() {
+  document.body.classList.add("playing");
   G.slide = 0; setPhase("brief");
   G.stageRes[G.stage] = { correct: 0, points: 0, missed: [], answers: [] };
   targets.forEach((t) => (t.root.visible = false)); targets.next.root.visible = false;
@@ -282,7 +310,7 @@ function startQuestion() {
   paintQuestion();
 }
 let seed = 7; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-function paintQuestion() { drawQuestion(screenTex.ctx, STAGES[G.stage], G.q, order(), G.qT, G.feedback); screenTex.t.needsUpdate = true; }
+function paintQuestion() { drawQuestion(screenTex.ctx, STAGES[G.stage], G.q, order(), G.relaxed ? null : G.qT, G.feedback); screenTex.t.needsUpdate = true; }
 
 function answer(i) { // i = -1 means time ran out
   if (G.locked || G.phase !== "quiz") return;
@@ -290,7 +318,7 @@ function answer(i) { // i = -1 means time ran out
   const st = STAGES[G.stage], q = order(), res = G.stageRes[G.stage], ok = i === q.c;
   G.asked++;
   res.answers.push(i);
-  if (ok) { const pts = 100 + Math.round(50 * Math.max(0, G.qT) / QUESTION_SECONDS); res.correct++; res.points += pts; G.correct++; G.points += pts; beep("good"); }
+  if (ok) { const pts = G.relaxed ? 100 : 100 + Math.round(50 * Math.max(0, G.qT) / QUESTION_SECONDS); res.correct++; res.points += pts; G.correct++; G.points += pts; beep("good"); }
   else { res.missed.push({ q: q.q, right: `${LETTERS[q.c]}. ${q.a[q.c]}`, picked: i < 0 ? "No answer (time ran out)" : `${LETTERS[i]}. ${q.a[i]}`, why: q.why, stage: st.short }); beep("bad"); }
   G.feedback = { good: ok, text: ok ? "Correct! ✦" : i < 0 ? `Time's up · answer ${LETTERS[q.c]}` : `Not quite · answer ${LETTERS[q.c]}`, reveal: q.c, picked: ok ? -1 : i };
   targets.forEach((t) => { t.state = t.i === q.c ? "good" : t.i === i ? "bad" : ""; drawSign(t.sign.ctx, LETTERS[t.i], q.a[t.i], TARGET_COLORS[t.i], t.state); t.sign.t.needsUpdate = true; });
@@ -313,6 +341,7 @@ function showResults() {
   drawResults(screenTex.ctx, STAGES[G.stage], G.stageRes[G.stage], totals(), final); screenTex.t.needsUpdate = true;
   $("hint").hidden = false; $("hint").textContent = final ? "Shoot the star target or use the report to play again" : "Shoot the star target or press Continue";
   resultCard(final);
+  if (final) clearProgress(); else saveProgress();
   if (final) try { localStorage.setItem("dailybrief.best", String(Math.max(G.points, Number(localStorage.getItem("dailybrief.best")) || 0))); } catch (e) { /* private mode */ }
 }
 function el(tag, attrs = {}, ...kids) { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => (k === "class" ? (e.className = v) : e.setAttribute(k, v))); kids.forEach((k) => e.append(k)); return e; }
@@ -335,6 +364,8 @@ function resultCard(final) {
     card.append(el("h2", {}, "Final report"), el("p", { class: "score-big" }, `${G.correct} of 20 correct · ${G.points} points`), el("p", {}, rankFor(G.correct)),
       el("ol", {}, ...G.stageRes.map((x, i) => el("li", {}, `${STAGES[i].short} · ${x.correct} of 4 (${x.points} points)`))),
       el("h3", {}, "Every question you missed, with the explanation"), ...missList(all),
+      el("h3", {}, "Where the five papers lead: our study's headline"),
+      el("p", {}, "In the study these papers support, a new ADHD diagnosis was reported over five years for 10.3% of children in English-speaking households and 2.5% in non-English-speaking households. After adjusting for family background, five attention and self-regulation items, caregiver nativity, race and ethnicity, and care access, the adjusted risk ratio was 0.25 (95% CI 0.12 to 0.51). Caregivers in non-English-speaking households more often reported that clinicians did not spend enough time (22.5% vs 8.0%), but that difference was not statistically significant after adjustment (prevalence ratio 1.27, 95% CI 0.73 to 2.22), and adding clinician communication to the model did not change the risk ratio."),
       el("h3", {}, "The five papers"), el("ol", { class: "src" }, ...STAGES.map((s) => el("li", {}, s.cite + " ", el("a", { href: "https://doi.org/" + s.doi, target: "_blank", rel: "noopener" }, "doi.org/" + s.doi), ` · PMID ${s.pmid}. Used in the manuscript: ${s.usedIn}.`))));
     const b = el("button", { class: "big", id: "btn-again" }, "Play again"); b.onclick = () => { $("panel").classList.add("off"); startGame(); }; card.append(b);
   }
@@ -420,6 +451,10 @@ $("btn-resume").onclick = () => setPaused(false);
 $("btn-voice").onclick = toggleVoice;
 $("btn-cc").onclick = toggleCC;
 $("btn-start").onclick = startGame;
+{ const mq = matchMedia("(orientation: portrait) and (max-width: 700px)");
+  const onMq = () => { if (mq.matches && document.body.classList.contains("playing") && !G.paused) setPaused(true); };
+  mq.addEventListener("change", onMq); setInterval(onMq, 1000); }
+{ const s = loadProgress(); if (s) { const b = $("btn-continue-save"); b.hidden = false; b.textContent = `Continue from briefing ${s.done + 1}`; b.onclick = resumeGame; } }
 document.addEventListener("visibilitychange", () => { if (document.hidden && G.phase !== "title" && !G.paused && !renderer.xr.isPresenting) setPaused(true); });
 
 // ---------- VR: controllers pull the sling back like a real one ----------
@@ -477,11 +512,11 @@ renderer.setAnimationLoop((now) => {
 
   if (G.phase === "quiz") {
     if (!G.locked) {
-      const before = Math.ceil(G.qT); G.qT -= dt;
+      const before = Math.ceil(G.qT); if (!G.relaxed) G.qT -= dt;
       if (Math.ceil(G.qT) !== before) { paintQuestion(); if (G.qT < 5.5 && G.qT > 0) beep("tick"); }
       if (G.qT <= 0 && !shot.live) answer(-1);
     } else if ((G.after -= dt) <= 0) afterFeedback();
-    $("hud-clock").textContent = `Question ${G.q + 1} of 4 · ${Math.max(0, Math.ceil(G.qT))} s`;
+    $("hud-clock").textContent = G.relaxed ? `Question ${G.q + 1} of 4 · no time limit` : `Question ${G.q + 1} of 4 · ${Math.max(0, Math.ceil(G.qT))} s`;
   }
   if (G.phase === "results" || G.phase === "final") $("hud-clock").textContent = G.phase === "final" ? "Final report" : "Debrief";
 
@@ -566,4 +601,4 @@ function findAim(i) {
   }
   return best && { dx: best.nx * R(), dy: best.ny * R() };
 }
-window.__bq = { G, STAGES, shot, findAim, autoShoot, nextStage, setPaused, get phase() { return G.phase; }, skipTo(stage, phase) { G.stage = stage; if (phase === "quiz") { startBrief(); startQuiz(); } } };
+window.__bq = { G, STAGES, scene, camera, THREE, shot, findAim, autoShoot, nextStage, setPaused, get phase() { return G.phase; }, skipTo(stage, phase) { G.stage = stage; if (phase === "quiz") { startBrief(); startQuiz(); } } };

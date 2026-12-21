@@ -226,7 +226,8 @@ const VIS = {
 
 // ---- Quiz board (on the big screen) ----
 export function drawQuestion(ctx, stage, qi, q, timeLeft, msg) {
-  frame(ctx, stage.color, `QUICK CHECK · BRIEFING ${stage.idx + 1} · QUESTION ${qi + 1} OF 4`, `${Math.ceil(Math.max(0, timeLeft))} s`);
+  const relaxed = timeLeft == null; if (relaxed) timeLeft = 30;
+  frame(ctx, stage.color, `QUICK CHECK · BRIEFING ${stage.idx + 1} · QUESTION ${qi + 1} OF 4`, relaxed ? "no limit" : `${Math.ceil(Math.max(0, timeLeft))} s`);
   ctx.fillStyle = INK; ctx.textAlign = "left";
   const px = fit(ctx, q.q, 900, 58, 36, 1460, 3); ctx.font = F(900, px); text(ctx, q.q, 70, 210, 1460, px * 1.2, 3);
   const letters = "ABCD";
@@ -238,7 +239,7 @@ export function drawQuestion(ctx, stage, qi, q, timeLeft, msg) {
     ctx.fillStyle = INK; const p2 = fit(ctx, opt, 800, 34, 22, 590, 3); ctx.font = F(800, p2); text(ctx, opt, x + 118, y + 40 + p2 * 0.5, 590, p2 * 1.15, 3);
   });
   // timer bar
-  ctx.fillStyle = timeLeft < 8 ? "#ff6b8b" : stage.color; ctx.fillRect(0, H - 10, W * Math.max(0, timeLeft / 30), 10);
+  if (!relaxed) { ctx.fillStyle = timeLeft < 8 ? "#ff6b8b" : stage.color; ctx.fillRect(0, H - 10, W * Math.max(0, timeLeft / 30), 10); }
   if (msg && msg.text) { // banner over the header bar, which the targets never cover
     ctx.fillStyle = msg.good ? "#3fbf78" : "#ef5a86"; ctx.fillRect(0, 0, W, 104);
     ctx.fillStyle = "#fff"; ctx.font = F(900, 54); ctx.textAlign = "center"; ctx.fillText(msg.text, 800, 70); ctx.textAlign = "left";
