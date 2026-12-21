@@ -46,9 +46,9 @@ export const STAGES = [
       },
       {
         h: "The headline number",
-        vis: { type: "stat", big: "aOR 0.29", label: "non-English home language vs English", sub: "95% CI 0.19–0.44 · about 8% of all children were diagnosed by 5th grade" },
-        say: "About 8 percent of all the children were diagnosed with ADHD between first and fifth grade. Children from households whose primary language was not English had an adjusted odds ratio of 0.29, with a 95 percent confidence interval from 0.19 to 0.44. In plain words, their odds of a diagnosis were about 71 percent lower than those of similar children from English-speaking homes.",
-        ev: ["About 8% of children in the full sample were diagnosed with ADHD between first and fifth grade", "Children from households whose primary language was not English were less likely to be diagnosed with ADHD (aOR, 0.29; 95% CI, 0.19–0.44)"],
+        vis: { type: "stat", big: "aOR 0.29", label: "primary home language not English", sub: "95% CI 0.19–0.44 · comparison: English, or English and another language equally" },
+        say: "About 8 percent of all the children were diagnosed between first and fifth grade. Children from households whose primary language was not English had an adjusted odds ratio of 0.29, with a 95 percent confidence interval from 0.19 to 0.44. The comparison group was homes where English was regularly spoken, or used equally with another language. So their odds were about 71 percent lower than similar children's.",
+        ev: ["About 8% of children in the full sample were diagnosed with ADHD between first and fifth grade", "Children from households whose primary language was not English were less likely to be diagnosed with ADHD (aOR, 0.29; 95% CI, 0.19–0.44)", "PMC FULL TEXT: We used English regularly spoken or English and another language was equally used in the home as the reference group"],
         calc: "1 − 0.29 = 0.71 → about 71% lower odds"
       },
       {
@@ -60,7 +60,7 @@ export const STAGES = [
       {
         h: "Diagnosed, but treated?",
         vis: { type: "stat", big: "aOR 0.24", label: "medication use among diagnosed children, non-English home", sub: "81% of all diagnosed children used prescription medication" },
-        say: "Next, the team looked only at diagnosed children, and 81 percent of them used prescription medication. Among diagnosed children, those from non-English-speaking homes had lower odds of medication use, an adjusted odds ratio of 0.24. The authors' main point: measured confounds, including independently assessed symptoms and impairment, did not explain these gaps. They call for more cultural, linguistic, and biological sensitivity in diagnosis and treatment.",
+        say: "Next, the team looked only at diagnosed children, and 81 percent of them used prescription medication. Among diagnosed children, those from non-English-speaking homes had lower odds of medication use, an adjusted odds ratio of 0.24. The authors' main point: measured confounds, including kindergarten test scores and teacher ratings of behavior, did not explain these gaps. They call for more cultural, linguistic, and biological sensitivity in diagnosis and treatment.",
         ev: ["Among children with ADHD, 81% were using prescription medication", "Girls (aOR, 0.52) and emergent bilinguals (aOR, 0.24) with ADHD were less likely to use prescription medication", "Measured confounds including independently assessed ADHD symptomatology and impairment do not explain the disparities", "cultural, linguistic, and biological sensitivity in the ADHD diagnostic and treatment procedures"]
       },
       {
@@ -73,9 +73,9 @@ export const STAGES = [
     questions: [
       {
         q: "In Morgan and Hu's study, what did the adjusted odds ratio of 0.29 for children from non-English-speaking homes mean?",
-        a: ["Their odds of an ADHD diagnosis were about 71% lower than similar children's from English-speaking homes", "29% of them had ADHD", "They had 0.29 more diagnoses per child", "Their odds of a diagnosis were 29% higher"],
+        a: ["Their odds of an ADHD diagnosis were about 71% lower than similar children's from homes where English was regularly spoken", "29% of them had ADHD", "They had 0.29 more diagnoses per child", "Their odds of a diagnosis were 29% higher"],
         c: 0,
-        why: "An odds ratio below 1 means lower odds. 0.29 means the odds were 0.29 times as large, which is about 71% lower (1 − 0.29 = 0.71), after accounting for the other measured factors. It is not a percentage of children with ADHD."
+        why: "An odds ratio below 1 means lower odds. 0.29 means the odds were 0.29 times as large, which is about 71% lower (1 − 0.29 = 0.71), after accounting for the other measured factors. The comparison group was homes where English was regularly spoken or used equally with another language. It is not a percentage of children with ADHD."
       },
       {
         q: "Where did Morgan and Hu's data come from?",
@@ -104,14 +104,14 @@ export const STAGES = [
     cite: "Flores G, Tomany-Korman SC. The language spoken at home and disparities in medical and dental health, access to care, and use of services in US children. Pediatrics. 2008;121(6):e1703-e1714.",
     doi: "10.1542/peds.2007-2906",
     pmid: "18519474",
-    note: "PubMed lists an erratum (Pediatrics. 2009;124(4):1265). Its text was not readable from this build environment; this briefing uses only the PubMed abstract.",
+    note: "PubMed links an erratum (Pediatrics. 2009;124(4):1265). Its publisher page sits behind a bot check, and we have not read its text. To stay safe whatever it corrects, this briefing teaches only the overall non-English vs English comparison from the PubMed abstract and leaves out the abstract's racial and ethnic subgroup findings. The percentages are side-by-side (bivariate) figures from 2003–2004; the abstract reports that almost all disparities persisted after adjustment.",
     usedIn: "Introduction, paragraph 2 (reference 5)",
     why: "A large national study showing that children in non-English-primary-language households more often lack a usual source of medical care, the route through which ADHD concerns usually reach a clinician.",
     slides: [
       {
         h: "Language at home & health care",
         vis: { type: "title", kicker: "Briefing 2 of 5", sub: "Flores & Tomany-Korman · Pediatrics · 2008" },
-        say: "Good morning, President. Today's paper is by Glenn Flores and Sandra Tomany-Korman, in Pediatrics, 2008. They start from a big number: 55 million Americans speak a language other than English as their primary language at home. Yet, they wrote, little was known about health gaps for the children in those households. So they went looking across medical care, dental care, and insurance.",
+        say: "Good morning, President. Today's paper is by Glenn Flores and Sandra Tomany-Korman, in Pediatrics, 2008. They start from a big number: at the time, 55 million Americans spoke a language other than English as their primary language at home. Yet, they wrote, little was known about health gaps for the children in those households. So they went looking across medical care, dental care, and insurance.",
         calc: "Fifty-five million = 55 million",
         ev: ["Fifty-five million Americans speak a non-English primary language at home, but little is known about health disparities for children in non-English-primary-language households"]
       },
@@ -129,32 +129,32 @@ export const STAGES = [
       },
       {
         h: "Different families, different health",
-        vis: { type: "pairs", legend: ["Non-English primary language", "English primary language"], items: [["Poor", 42, 13], ["Not in excellent/very good health", 43, 12], ["Teeth in fair/poor condition", 27, 7]] },
-        say: "First, the families differed. Children in non-English-primary-language households were more likely to be poor, 42 percent versus 13 percent, and more likely to be Latino or Asian or Pacific Islander. Their health differed too. 43 percent were not in excellent or very good health, compared with 12 percent. And 27 percent had teeth in fair or poor condition, versus 7 percent.",
-        ev: ["significantly more likely than children in English-primary-language households to be poor (42% vs 13%) and Latino or Asian/Pacific Islander", "not in excellent/very good health (43% vs 12%)", "had teeth in fair/poor condition (27% vs 7%)"]
+        vis: { type: "pairs", foot: "Side-by-side percentages, 2003–2004, before adjustment", legend: ["Non-English primary language", "English primary language"], items: [["Poor", 42, 13], ["Not in excellent/very good health", 43, 12], ["Teeth in fair/poor condition", 27, 7]] },
+        say: "These are side-by-side percentages from 2003 and 2004, before any adjustment. Children in non-English-primary-language households were more likely to be poor, 42 percent versus 13 percent. Their health differed too. 43 percent were not in excellent or very good health, compared with 12 percent. And 27 percent had teeth in fair or poor condition, versus 7 percent.",
+        ev: ["significantly more likely than children in English-primary-language households to be poor (42% vs 13%)", "both in bivariate analyses and in multivariable analyses", "a telephone survey in 2003-2004", "not in excellent/very good health (43% vs 12%)", "had teeth in fair/poor condition (27% vs 7%)"]
       },
       {
         h: "Insurance gaps",
-        vis: { type: "pairs", legend: ["Non-English primary language", "English primary language"], items: [["Uninsured", 27, 6], ["Sporadically insured", 20, 10], ["No dental insurance", 39, 20], ["Overweight / at risk", 48, 39]] },
+        vis: { type: "pairs", foot: "Side-by-side percentages, 2003–2004, before adjustment", legend: ["Non-English primary language", "English primary language"], items: [["Uninsured", 27, 6], ["Sporadically insured", 20, 10], ["No dental insurance", 39, 20], ["Overweight / at risk", 48, 39]] },
         say: "In non-English-primary-language households, 27 percent of children were uninsured, compared with 6 percent. Another 20 percent were sporadically insured, versus 10 percent, so their coverage came and went. And 39 percent lacked dental insurance, versus 20 percent. Weight showed a smaller gap: 48 percent versus 39 percent were overweight or at risk for overweight.",
         ev: ["were uninsured (27% vs 6%), sporadically insured (20% vs 10%), and lacked dental insurance (39% vs 20%)", "were overweight/at risk for overweight (48% vs 39%)"]
       },
       {
         h: "The number our manuscript uses",
-        vis: { type: "pairs", legend: ["Non-English primary language", "English primary language"], items: [["No usual source of medical care", 38, 13], ["No medical visit in past year", 27, 12], ["No preventive dental visit", 14, 6]], star: 0 },
-        say: "Our manuscript uses this number: 38 percent of children in non-English-primary-language households had no usual source of medical care, compared with 13 percent. A usual source of care is a regular place or clinician the family goes to. These children were also more likely to have had no medical visit in the previous year, 27 versus 12 percent, and no preventive dental visit, 14 versus 6 percent.",
+        vis: { type: "pairs", foot: "Side-by-side percentages, 2003–2004, before adjustment", legend: ["Non-English primary language", "English primary language"], items: [["No usual source of medical care", 38, 13], ["No medical visit in past year", 27, 12], ["No preventive dental visit", 14, 6]], star: 0 },
+        say: "Our manuscript uses this finding: before adjustment, 38 percent of children in non-English-primary-language households had no usual source of medical care, compared with 13 percent. A usual source of care is a regular place or clinician the family goes to. These children were also more likely to have had no medical visit in the previous year, 27 versus 12 percent, and no preventive dental visit, 14 versus 6 percent.",
         ev: ["more often had no usual source of medical care (38% vs 13%), made no medical (27% vs 12%) or preventive dental (14% vs 6%) visits in the previous year"]
       },
       {
         h: "Did the gaps survive adjustment?",
         vis: { type: "stat", big: "Almost all", label: "disparities persisted in multivariable analyses", sub: "Problems obtaining specialty care: 40% vs 23%" },
-        say: "Problems obtaining specialty care showed the same pattern: 40 percent versus 23 percent. Latino and Asian children in non-English-primary-language households also had several gaps of their own compared with white children in those households. Almost all of the disparities persisted in the multivariable analyses, after the 8 factors were taken into account.",
-        ev: ["had problems obtaining specialty care (40% vs 23%)", "Latino and Asian children in non-English-primary-language households had several unique disparities compared with white children in non-English-primary-language households", "Almost all disparities persisted in multivariable analyses"]
+        say: "Problems obtaining specialty care showed the same pattern: 40 percent versus 23 percent. Those percentages were all side by side. The key test came next. In the multivariable analyses, after the 8 factors were taken into account, almost all of the disparities persisted. So the language gap was not just a stand-in for poverty, insurance, or the other measured factors.",
+        ev: ["had problems obtaining specialty care (40% vs 23%)", "Almost all disparities persisted in multivariable analyses", "multivariable analyses that adjusted for 8 covariates"]
       },
       {
         h: "Why this matters for ADHD",
         vis: { type: "flow", steps: ["Concern noticed at home or school", "Reports from parents, teachers, clinicians", "Diagnosis"], foot: "A regular source of care is one route from concern to diagnosis" },
-        say: "Why does this matter for ADHD? Clinical guidelines say diagnosis should document symptoms and impairment in more than one setting, using reports from parents, teachers, and clinicians. Our manuscript cites this paper to show that children in non-English-speaking households more often lack a usual source of medical care. One note: PubMed lists a later erratum for this article, so these slides stick to the abstract.",
+        say: "Why does this matter for ADHD? Clinical guidelines say diagnosis should document symptoms and impairment in more than one setting, using reports from parents, teachers, and clinicians. Our manuscript cites this paper to show that children in non-English-speaking households more often lack a usual source of medical care. One note: the journal published a correction in 2009, so this briefing sticks to the overall language comparison.",
         ev: ["MANUSCRIPT: Clinical guidelines recommend documenting symptoms and impairment in more than 1 major setting, using reports primarily from parents or guardians, teachers, other school personnel, and mental health clinicians involved in the child's care.", "MANUSCRIPT: Children in non-English-speaking households more often lack a usual source of medical care,5", "PUBMED: Erratum in Pediatrics. 2009 Oct;124(4):1265"]
       }
     ],
@@ -163,7 +163,7 @@ export const STAGES = [
         q: "In Flores and Tomany-Korman's data, how often did children have no usual source of medical care?",
         a: ["13% in non-English vs 38% in English-primary-language households", "38% in non-English vs 13% in English-primary-language households", "27% vs 6%", "42% vs 13%"],
         c: 1,
-        why: "38% of children in non-English-primary-language households had no usual source of medical care, versus 13% in English-primary-language households. (27% vs 6% was being uninsured; 42% vs 13% was poverty.)"
+        why: "Before adjustment, 38% of children in non-English-primary-language households had no usual source of medical care, versus 13% in English-primary-language households (2003–2004 data). (27% vs 6% was being uninsured; 42% vs 13% was poverty.)"
       },
       {
         q: "What does it mean that \"almost all disparities persisted in multivariable analyses\"?",
@@ -290,13 +290,13 @@ export const STAGES = [
       {
         h: "The rulebook",
         vis: { type: "two", left: { t: "Symptom list", items: ["Inattention", "Hyperactivity / impulsivity"] }, right: { t: "Criterion D", items: ["Evidence of real impairment", "school · work · social life"] } },
-        say: "The DSM is the manual clinicians use to define mental health conditions, and DSM-IV was the edition of that era. For ADHD it has symptom lists, plus Criterion D, which requires clear evidence that the symptoms impair social, school, or work functioning. The authors worried that diagnosis leaned on counting symptoms and assumed the count tells you how impaired a person is.",
-        ev: ["Diagnosing ADHD based primarily on symptom reports assumes that the number/frequency of symptoms is tied closely to the impairment imposed on an individual's functioning", "That presumed linkage encourages diagnosis more by Diagnostic and Statistical Manual of Mental Disorders (4th ed.) style symptom lists than well-defined, psychometrically sound assessments of impairment", "DSM-IV CRITERION D (American Psychiatric Association, 1994): clear evidence of clinically significant impairment in social, academic, or occupational functioning"]
+        say: "The DSM is the manual clinicians use to define mental health conditions, and DSM-IV was the edition of that era. For ADHD it has symptom lists, plus Criterion D, which requires clear evidence that the symptoms impair social, school, or work functioning. Today's edition, DSM-5, still requires that symptoms interfere with functioning. The authors worried that diagnosis leaned on counting symptoms and assumed the count told you how impaired a person was.",
+        ev: ["Diagnosing ADHD based primarily on symptom reports assumes that the number/frequency of symptoms is tied closely to the impairment imposed on an individual's functioning", "That presumed linkage encourages diagnosis more by Diagnostic and Statistical Manual of Mental Disorders (4th ed.) style symptom lists than well-defined, psychometrically sound assessments of impairment", "DSM-IV CRITERION D (American Psychiatric Association, 1994): clear evidence of clinically significant impairment in social, academic, or occupational functioning", "DSM-5 CRITERION D (American Psychiatric Association, 2013): clear evidence that the symptoms interfere with, or reduce the quality of, social, academic, or occupational functioning"]
       },
       {
         h: "The test",
         vis: { type: "list", items: ["4 separate, large-scale ADHD research samples", "Measure symptoms", "Measure impairment", "Correlate the two"], foot: "If counts tracked impairment, the correlation would be strong" },
-        say: "So they tested the assumption. In four separate, large-scale ADHD research samples, they took measures of symptoms and measures of impairment, then calculated how strongly the two were correlated. If symptom counts really tracked impairment, the correlation would be strong, and knowing someone's symptoms would let you predict most of their impairment.",
+        say: "So they tested the assumption. In four separate, large-scale ADHD research samples, they took measures of symptoms and measures of impairment, then calculated how strongly the two were correlated. These were ADHD research samples, not a random slice of all children. If symptom counts really tracked impairment, the correlation would be strong, and knowing someone's symptoms would let you predict most of their impairment.",
         ev: ["The current study correlated measures reflecting each construct in four separate, large-scale ADHD research samples"]
       },
       {
@@ -377,7 +377,7 @@ export const STAGES = [
       {
         h: "A whole country of students",
         vis: { type: "stat", big: "657,720", label: "students finishing year 9, 2008–2013", sub: "29,128 (4.4%) had an ADHD diagnosis or ADHD medication" },
-        say: "Sweden keeps national registers of school, health, and population records. The team linked them for all 657,720 students who graduated from year 9 of compulsory school between 2008 and 2013. The registers supplied grades, dispensed ADHD medication, diagnoses, and family background such as parental education and income. 29,128 students, or 4.4 percent, had an ADHD diagnosis or had been dispensed ADHD medication.",
+        say: "Sweden keeps national registers of school, health, and population records. The team linked them for all 657,720 students who graduated from year 9 of compulsory school between 2008 and 2013. The registers supplied grades, dispensed ADHD medication, diagnoses, and family background such as parental education and income. 29,128 students, or 4.4 percent, counted as having ADHD because they had a diagnosis or had been dispensed ADHD medication.",
         ev: ["for all 657,720 students graduating from year 9 of compulsory school between 2008 and 2013", "Of the 657,720 students graduating in 2008 to 2013, 29,128 (4.4%) students had either received a diagnosis of ADHD and/or dispensation of ADHD medication", "Parents were identified through the Multi Generation Register, linked to the TPR for information on immigration status, and linked to LISA for information on disposable income and highest educational attainment"]
       },
       {
@@ -394,8 +394,8 @@ export const STAGES = [
       },
       {
         h: "Medication and grades",
-        vis: { type: "pairs2", items: [["3 months", "OR 0.80", "+9.35 points"], ["29 months (3 school years)", "OR 0.50", "+40.84 points"]], foot: "Odds of NOT being eligible · grade point sum (0–320) · gains per month shrink over time" },
-        say: "Now treatment. Each 3 months of ADHD medication was linked to lower odds of not being eligible, an odds ratio of 0.80, and about 9.35 more grade points. Scaled to the full three school years before graduation, 29 months, the odds ratio was 0.50 and the gain was about 41 points. The gain per extra month of treatment got smaller as treatment went on.",
+        vis: { type: "pairs2", items: [["3 months · 95% CI 0.76–0.84", "OR 0.80", "+9.35 points"], ["29 months, projected · CI 0.39–0.63", "OR 0.50", "+40.84 points"]], foot: "Odds of NOT being eligible · grade point sum (0–320) · gains per month shrink over time" },
+        say: "Each 3 months of medication was linked to lower odds of not being eligible, an odds ratio of 0.80, from 0.76 to 0.84, and about 9.35 more points. Scaled to the maximum, 29 months, the model gave an odds ratio of 0.50, from 0.39 to 0.63, and about 41 points: a model projection, not a separate group of students. The gain per extra month of treatment got smaller as treatment went on.",
         ev: ["One treatment period (i.e., three months) significantly decreased the odds of not being eligible to USS, AOR=0.80 (0.76; 0.84), RD=\u22121.9%, and was associated with a higher grade point sum of \u03b2A=9.35", "Scaling the adjusted estimates to the maximum treatment length (29 months) amounted to a lower likelihood of not being eligible for USS of AOR=0.50 (0.39; 0.63), RD=\u22126.0%, and a grade point sum \u03b2A=40.84", "indicates that the effect of medication is diminishing over treatment length", "the estimated difference in grade sum between, for instance, 18 and 21 months of treatment is smaller than the corresponding difference between 3 and 6 months"]
       },
       {

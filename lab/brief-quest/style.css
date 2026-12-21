@@ -39,3 +39,10 @@ h2 { font-weight: 900; margin: 4px 0 8px; }
 .score-big { font-size: 40px; font-weight: 900; margin: 0; }
 .src li { margin: 6px 0; font-size: 14px; line-height: 1.4; }
 a { color: #c2456c; }
+.big.alt { background: #7a6bd6; box-shadow: 0 4px 0 #5b4db3; }
+.name.relaxed { font-weight: 700; }
+.name.relaxed input { width: 18px; height: 18px; vertical-align: -3px; margin: 0 6px 0 0; }
+#rotate { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  body.playing #rotate { display: flex; position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center; background: rgba(59, 51, 85, 0.82); padding: 20px; }
+}

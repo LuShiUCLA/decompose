@@ -22,7 +22,15 @@ Every slide in `content.js` lists the passages it rests on (`ev`). [`sources.htm
 
 - `node tests/check_content.mjs` checks the structure (5 × 8 slides × 30 s; 4 questions × 4 options) and that every number spoken, shown or asked appears in that briefing's passages.
 - All 79 paper passages were matched word for word against the live PubMed abstract or PubMed Central full text on December 20, 2026. All 10 manuscript passages were matched against the R4.1 manuscript.
-- PubMed lists an erratum for Flores & Tomany-Korman 2008 (Pediatrics 2009;124(4):1265). The publisher page could not be read from the build environment, so that briefing uses only the PubMed abstract and says so on screen.
+- PubMed links an erratum for Flores & Tomany-Korman 2008 (Pediatrics 2009;124(4):1265). Its publisher page is behind a bot check and has not been read. That briefing therefore teaches only the overall non-English vs English comparison and leaves out the abstract's racial and ethnic subgroup findings; its percentages are labeled as 2003–2004, before adjustment.
+- The number check confirms each number appears in a quoted passage. Comparison groups, denominators and adjustment status were checked by reading (revised Dec 21, 2026 after an outside inspection).
+
+## Play options
+
+- Relaxed mode (checkbox on the title card) removes the 30-second question timer; each correct answer scores 100.
+- Progress is saved in the browser's localStorage after each finished briefing; the title card then offers "Continue from briefing N". Nothing is sent to any server.
+- Phones must be held sideways; in portrait the game pauses and asks the player to rotate.
+- Without WebGL, the title card links to the text version (sources.html).
 
 ## Files
 
